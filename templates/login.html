@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Login — SecureLogin{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">🔐</div>
+    <div class="card-title">Welcome Back</div>
+    <div class="card-sub">Sign in to your secure account</div>
+  </div>
+
+  <form method="POST" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="your_username"
+             autocomplete="username" maxlength="30" required/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" placeholder="••••••••"
+             autocomplete="current-password" required/>
+    </div>
+    <button class="btn btn-primary" type="submit">Sign In →</button>
+  </form>
+
+  <div class="center">
+    <a class="link" href="{{ url_for('register') }}">Don't have an account? Register</a>
+  </div>
+</div>
+{% endblock %}

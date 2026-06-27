@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}2FA Verify{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-icon">🛡</div>
+    <div class="card-title">Two-Factor Authentication</div>
+    <div class="card-sub">Enter the 6-digit code from your authenticator app</div>
+  </div>
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <div class="form-group">
+      <label>Authentication Code</label>
+      <input type="number" name="token" placeholder="000000"
+             maxlength="6" autofocus required
+             style="font-size:1.4rem;letter-spacing:8px;text-align:center"/>
+    </div>
+    <button class="btn btn-primary" type="submit">Verify →</button>
+  </form>
+  <div class="center">
+    <a class="link" href="{{ url_for('login') }}">← Back to login</a>
+  </div>
+</div>
+{% endblock %}

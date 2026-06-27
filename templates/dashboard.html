@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SecureLogin{% endblock %}
+{% block content %}
+
+<div class="dash-grid">
+  <div class="stat-card">
+    <div class="stat-label">Logged in as</div>
+    <div class="stat-val">{{ current_user.username }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Account created</div>
+    <div class="stat-val" style="font-size:.9rem">
+      {{ current_user.created_at.strftime("%b %d, %Y") }}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Two-Factor Auth</div>
+    {% if current_user.two_fa_enabled %}
+    <div class="stat-val green">● Enabled</div>
+    {% else %}
+    <div class="stat-val red">● Disabled</div>
+    {% endif %}
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Failed login attempts</div>
+    <div class="stat-val {% if current_user.failed_logins > 0 %}yellow{% else %}green{% endif %}">
+      {{ current_user.failed_logins }}
+    </div>
+  </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="section-title">Quick Actions</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px">
+  <a href="{{ url_for('change_password') }}">
+    <button class="btn btn-secondary btn-sm">🔑 Change Password</button>
+  </a>
+  <a href="{{ url_for('setup_2fa') }}">
+    <button class="btn btn-secondary btn-sm">🛡 Manage 2FA</button>
+  </a>
+  <a href="{{ url_for('logout') }}">
+    <button class="btn btn-danger btn-sm">⏏ Logout</button>
+  </a>
+</div>
+
+<!-- SECURITY STATUS -->
+<div class="section-title">Security Status</div>
+<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:12px">
+  <span class="fa-status fa-on">✔ Argon2 Password Hashing</span>
+  <span class="fa-status fa-on">✔ SQL Injection Protection</span>
+  <span class="fa-status fa-on">✔ CSRF Protection</span>
+  <span class="fa-status fa-on">✔ Rate Limiting</span>
+  <span class="fa-status fa-on">✔ Account Lockout</span>
+  <span class="fa-status {% if current_user.two_fa_enabled %}fa-on">✔{% else %}fa-off">✘{% endif %} 2FA</span>
+</div>
+
+<!-- AUDIT LOG -->
+<div class="section-title">Recent Activity</div>
+<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+  <table class="log-table">
+    <thead>
+      <tr>
+        <th>Event</th><th>IP Address</th><th>Time</th><th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td><span class="ev-badge ev-{{ log.event }} ev-default">{{ log.event }}</span></td>
+        <td style="color:var(--muted)">{{ log.ip_address }}</td>
+        <td style="color:var(--muted)">{{ log.timestamp.strftime("%b %d %H:%M") }}</td>
+        <td style="color:var(--muted)">{{ log.details or "—" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px">No activity yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

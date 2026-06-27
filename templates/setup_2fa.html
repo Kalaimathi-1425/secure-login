@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Setup 2FA{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:0 auto">
+  <div class="card-header">
+    <div class="card-icon">🛡</div>
+    <div class="card-title">Setup Two-Factor Auth</div>
+    <div class="card-sub">Scan the QR code with Google Authenticator or Authy</div>
+  </div>
+
+  <div style="text-align:center;margin-bottom:20px">
+    <img src="data:image/png;base64,{{ qr_b64 }}"
+         style="border-radius:10px;border:2px solid var(--border);width:200px"/>
+    <div style="margin-top:12px;font-size:.75rem;color:var(--muted)">
+      Manual key: <code style="color:var(--accent);letter-spacing:2px">{{ secret }}</code>
+    </div>
+  </div>
+
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <div class="form-group">
+      <label>Enter code to confirm</label>
+      <input type="number" name="token" placeholder="000000"
+             maxlength="6" autofocus required
+             style="font-size:1.2rem;letter-spacing:6px;text-align:center"/>
+    </div>
+    <button class="btn btn-primary" type="submit">Enable 2FA →</button>
+  </form>
+
+  {% if current_user.two_fa_enabled %}
+  <div class="divider">or</div>
+  <form method="POST" action="{{ url_for('disable_2fa') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+    <button class="btn btn-danger" type="submit">Disable 2FA</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

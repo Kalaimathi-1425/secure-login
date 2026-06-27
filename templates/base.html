@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{% block title %}SecureLogin{% endblock %}</title>
+<style>
+  :root{
+    --bg:#060a10; --surface:#0b1017; --card:#0f1923;
+    --border:#1a2535; --accent:#3b82f6; --accent2:#6366f1;
+    --green:#22c55e; --red:#ef4444; --yellow:#f59e0b;
+    --text:#cbd5e1; --muted:#475569;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+  /* NAV */
+  nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .nav-icon{width:32px;height:32px;background:linear-gradient(135deg,#3b82f622,#6366f144);border:1px solid #3b82f644;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+  .nav-title{font-size:1rem;font-weight:700;color:#fff}
+  .nav-title span{color:var(--accent)}
+  .nav-links{display:flex;gap:6px;align-items:center}
+  .nav-link{color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:6px;font-size:.85rem;transition:all .15s}
+  .nav-link:hover{background:#ffffff0a;color:var(--text)}
+  .nav-link.danger{color:var(--red)}
+  .nav-link.danger:hover{background:#ef444415}
+  .nav-badge{background:#3b82f615;border:1px solid #3b82f633;border-radius:20px;padding:3px 10px;font-size:.72rem;color:var(--accent)}
+
+  /* MAIN */
+  main{max-width:480px;margin:48px auto;padding:0 16px}
+  main.wide{max-width:900px}
+
+  /* CARD */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:32px;box-shadow:0 4px 32px #00000044}
+  .card-header{text-align:center;margin-bottom:28px}
+  .card-icon{font-size:2rem;margin-bottom:10px}
+  .card-title{font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:6px}
+  .card-sub{font-size:.82rem;color:var(--muted)}
+
+  /* FORM */
+  .form-group{margin-bottom:18px}
+  label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  input[type=text],input[type=email],input[type=password],input[type=number]{
+    width:100%;background:#060a10;border:1px solid var(--border);color:var(--text);
+    border-radius:8px;padding:11px 14px;font-size:.9rem;transition:border-color .2s;
+  }
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #3b82f614}
+  .input-hint{font-size:.72rem;color:var(--muted);margin-top:4px}
+
+  /* BUTTONS */
+  .btn{width:100%;padding:11px;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;margin-top:4px}
+  .btn-primary{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;box-shadow:0 4px 16px #3b82f622}
+  .btn-primary:hover{box-shadow:0 4px 24px #3b82f644;transform:translateY(-1px)}
+  .btn-secondary{background:#ffffff08;border:1px solid var(--border);color:var(--text)}
+  .btn-secondary:hover{background:#ffffff14}
+  .btn-danger{background:#ef444415;border:1px solid #ef444433;color:var(--red)}
+  .btn-danger:hover{background:#ef444425}
+  .btn-sm{width:auto;padding:7px 18px;font-size:.82rem}
+
+  /* ALERTS */
+  .alerts{margin-bottom:20px;display:flex;flex-direction:column;gap:8px}
+  .alert{padding:10px 14px;border-radius:8px;font-size:.83rem;display:flex;align-items:center;gap:8px}
+  .alert-error  {background:#ef444412;border:1px solid #ef444433;color:#fca5a5}
+  .alert-success{background:#22c55e12;border:1px solid #22c55e33;color:#86efac}
+  .alert-info   {background:#3b82f612;border:1px solid #3b82f633;color:#93c5fd}
+  .alert-warning{background:#f59e0b12;border:1px solid #f59e0b33;color:#fcd34d}
+
+  /* DIVIDER */
+  .divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:.75rem}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+
+  /* LINK */
+  a.link{color:var(--accent);text-decoration:none;font-size:.83rem}
+  a.link:hover{text-decoration:underline}
+  .center{text-align:center;margin-top:16px}
+
+  /* PASSWORD STRENGTH */
+  .strength-bar{height:4px;border-radius:2px;margin-top:6px;background:var(--border);overflow:hidden}
+  .strength-fill{height:100%;border-radius:2px;transition:width .3s,background .3s;width:0}
+
+  /* DASHBOARD */
+  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .stat-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .stat-val{font-size:1.2rem;font-weight:700;color:#fff}
+  .stat-val.green{color:var(--green)}
+  .stat-val.red{color:var(--red)}
+  .stat-val.yellow{color:var(--yellow)}
+
+  .section-title{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .section-title::after{content:"";flex:1;height:1px;background:var(--border)}
+
+  .log-table{width:100%;border-collapse:collapse;font-size:.8rem}
+  .log-table th{color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--border)}
+  .log-table td{padding:9px 10px;border-bottom:1px solid #ffffff06;color:var(--text)}
+  .log-table tr:last-child td{border:none}
+
+  .ev-badge{padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:600}
+  .ev-LOGIN_OK{background:#22c55e15;color:var(--green);border:1px solid #22c55e33}
+  .ev-LOGIN_FAIL{background:#ef444415;color:var(--red);border:1px solid #ef444433}
+  .ev-LOGOUT{background:#3b82f615;color:var(--accent);border:1px solid #3b82f633}
+  .ev-REGISTER{background:#6366f115;color:#a5b4fc;border:1px solid #6366f133}
+  .ev-2FA_ENABLED{background:#f59e0b15;color:var(--yellow);border:1px solid #f59e0b33}
+  .ev-default{background:#ffffff08;color:var(--muted);border:1px solid var(--border)}
+
+  .fa-status{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:6px;font-size:.78rem}
+  .fa-on {background:#22c55e12;border:1px solid #22c55e33;color:var(--green)}
+  .fa-off{background:#ef444412;border:1px solid #ef444433;color:var(--red)}
+</style>
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<nav>
+  <a class="nav-brand" href="{{ url_for('dashboard') }}">
+    <div class="nav-icon">🔐</div>
+    <span class="nav-title">Secure<span>Login</span></span>
+  </a>
+  <div class="nav-links">
+    <span class="nav-badge">{{ current_user.username }}</span>
+    <a class="nav-link" href="{{ url_for('change_password') }}">🔑 Password</a>
+    <a class="nav-link" href="{{ url_for('setup_2fa') }}">🛡 2FA</a>
+    <a class="nav-link danger" href="{{ url_for('logout') }}">⏏ Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<main {% if current_user.is_authenticated %}class="wide"{% endif %}>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="alerts">
+    {% for cat, msg in messages %}
+    <div class="alert alert-{{ cat }}">
+      {% if cat=='error' %}⚠{% elif cat=='success' %}✔{% elif cat=='info' %}ℹ{% else %}●{% endif %}
+      {{ msg }}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
